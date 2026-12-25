@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <title>TAMIKO 学習チェック</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta charset="UTF-8">
+  <style>
+    :root{--bg:#f6f7f9;--card:#fff;--text:#25313c;--muted:#6b7785;--border:#dce2e8;--accent:#4c6f91;--accent-soft:#e9f0f6;--math:#ddebfF;--jp:#fce1ea;--sci:#e2f3e6;--soc:#fff0d8;--warn:#fff4cc;--danger:#fde9e7}
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;color:var(--text);background:var(--bg)}
+    .app{max-width:760px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0}.week{font-size:13px;color:var(--muted);margin-top:3px}
+    .summary{margin-top:14px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.ml{font-size:11px;color:var(--muted)}.mv{font-size:23px;font-weight:750}.ms{font-size:11px;color:var(--muted)}
+    .bar{margin-top:12px;height:9px;border-radius:999px;background:#edf1f4;overflow:hidden}.bar>div{height:100%;background:var(--accent);width:0}
+    .stars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}.star{border:1px solid var(--border);border-radius:10px;padding:7px 3px;text-align:center;background:#fafbfc}
+    .star.today{border-color:var(--accent);background:var(--accent-soft)}.star .icon{font-size:22px;filter:grayscale(1);opacity:.25}.star.earned .icon{filter:none;opacity:1}.star small{display:block;color:var(--muted);margin-top:3px;line-height:1.25}.star-date{display:block;font-size:11px;margin-top:2px;color:var(--muted)}
+    .switches{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}.switch{display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;font-weight:600}.switch input{width:22px;height:22px}
+    .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}.day{min-height:46px;border:1px solid var(--border);border-radius:11px;background:var(--card);font-weight:700}.day.active{background:var(--accent-soft);border-color:var(--accent)}.day.earned::after{content:" ★";color:#e0a800;font-size:11px}
+    .legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.chip{padding:5px 10px;border-radius:999px;font-size:12px}.math{background:var(--math)}.jp{background:var(--jp)}.sci{background:var(--sci)}.soc{background:var(--soc)}
+    .meta{font-size:13px;color:var(--muted);margin-bottom:6px}.daystat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .section{font-size:12px;color:var(--muted);font-weight:700;margin:12px 0 4px}.section.habit-title{font-size:13px;color:#68479a;margin-top:10px}.task.habit{border-color:#ded3f2;background:#fcfaff}.tasks{display:grid;gap:8px}.task{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px 12px}.task.done{opacity:.52}.task.done .name{text-decoration:line-through}.task input{width:24px;height:24px;accent-color:var(--accent)}
+    .tags{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.subject,.priority{font-size:11px;border-radius:999px;padding:3px 8px}.subject.算数{background:var(--math)}.subject.国語{background:var(--jp)}.subject.理科{background:var(--sci)}.subject.社会{background:var(--soc)}.subject.ピアノ{background:#efe7ff;color:#68479a}.priority{color:var(--muted);padding-left:0}.priority.余裕{background:var(--warn);color:#7a6200;padding:3px 8px}.priority.習慣{background:#f1eaff;color:#68479a;padding:3px 8px}.priority.入替可,.priority.テスト{background:var(--danger);color:#8e261f;padding:3px 8px}
+    .name{font-size:15px;font-weight:650}.original,.minutes{font-size:11px;color:var(--muted)}.minutes{font-size:13px;white-space:nowrap}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.action{min-height:44px;border:1px solid var(--border);border-radius:11px;background:var(--card);padding:8px 13px;font-weight:650}.action.primary{background:var(--accent-soft)}
+    .status{display:none}.save-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1300;background:#25313c;color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:650;box-shadow:0 8px 24px rgba(0,0,0,.16);opacity:0;pointer-events:none;transition:opacity .18s ease}.save-toast.show{opacity:1}.save-toast.error{background:#9b2c22}.loading{padding:24px 0;text-align:center;color:var(--muted)}.error{background:#fff1f0;border:1px solid #efb7b2;color:#8d231b;border-radius:12px;padding:12px}
+    
+    .confirm-modal{position:fixed;inset:0;background:rgba(26,35,44,.28);display:grid;place-items:center;z-index:998;padding:20px}
+    .confirm-modal[hidden]{display:none}
+    .confirm-card{width:min(92vw,390px);background:#fff;border-radius:18px;padding:22px;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.16)}
+    .confirm-card h2{margin:0 0 8px;font-size:20px}
+    .confirm-card p{margin:0;color:var(--muted);line-height:1.6}
+    .confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+    .confirm-actions button{min-height:44px;border-radius:11px;padding:0 16px;font-weight:700}
+    .confirm-cancel{background:#fff;border:1px solid var(--border);color:var(--text)}
+    .confirm-ok{background:var(--accent);border:1px solid var(--accent);color:#fff}
+    .reward{position:fixed;inset:0;background:rgba(26,35,44,.3);display:grid;place-items:center;z-index:999;padding:20px}.reward[hidden]{display:none}.reward-card{width:min(92vw,410px);background:white;border-radius:22px;padding:28px 22px 22px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,.18)}.reward-icon{font-size:62px}.reward h2{margin:6px 0 8px;font-size:24px}.reward p{color:var(--muted);line-height:1.6}.reward button{min-height:46px;border:0;border-radius:12px;background:var(--accent);color:white;padding:0 22px;font-weight:700}
+    .confetti{position:fixed;left:0;top:0;width:10px;height:16px;border-radius:2px;z-index:1200;pointer-events:none;will-change:transform,opacity}
+    .reward-burst{font-size:30px;letter-spacing:8px;margin:2px 0 10px;min-height:36px}
+
+    .top-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+    .app-tabs{display:flex;gap:6px;background:#e9edf1;border-radius:12px;padding:4px;flex:1;margin:0}
+    .global-refresh{min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:11px;background:#fff;color:var(--text);font-weight:800;font-size:18px;display:grid;place-items:center;padding:0 12px}
+    .global-refresh span{font-size:12px;margin-left:4px}
+
+    .app-tab{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:750;font-size:14px}
+    .app-tab.active{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+    [hidden]{display:none!important}
+    .progress-page{padding-bottom:24px}
+    .progress-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 0 14px}
+    .progress-head h2{font-size:20px;margin:0 0 3px}
+    .progress-head p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+        .progress-summary{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:12px}
+    .progress-summary-line{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+    .progress-summary strong{font-size:19px}.progress-summary span{font-size:12px;color:var(--muted)}
+    .mini-bar{height:7px;background:#edf1f4;border-radius:999px;overflow:hidden;margin-top:9px}.mini-bar>div{height:100%;background:var(--accent);width:0}
+    .progress-subject-tabs{display:flex;gap:7px;overflow-x:auto;padding:1px 0 10px;scrollbar-width:none}.progress-subject-tabs::-webkit-scrollbar{display:none}
+    .subject-tab{min-height:38px;border:1px solid var(--border);border-radius:999px;background:#fff;padding:0 14px;font-weight:700;white-space:nowrap}
+    .subject-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+    .subject-progress{margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .subject-progress h3{font-size:17px;margin:0}.subject-progress span{font-size:12px;color:var(--muted)}
+    .textbook-card{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
+    .textbook-head{padding:12px 13px 9px;border-bottom:1px solid #edf0f2}
+    .textbook-titleline{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+    .textbook-title{font-size:15px;font-weight:800}.textbook-count{font-size:12px;color:var(--muted);white-space:nowrap}
+    .progress-row{display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:center;padding:11px 13px;border-top:1px solid #f0f2f4}
+    .progress-row:first-child{border-top:0}.progress-row.done{opacity:.55}.progress-row.done .progress-unit{text-decoration:line-through}
+    .progress-check{width:24px;height:24px;accent-color:var(--accent)}
+    .progress-unit{font-size:14px;font-weight:650}
+    .progress-empty{background:#fff;border:1px dashed var(--border);border-radius:14px;padding:24px 16px;text-align:center;color:var(--muted);line-height:1.7}
+
+    @media(prefers-reduced-motion:reduce){.reward-burst{font-size:34px}.confetti{display:none}}@media(max-width:560px){.metrics{grid-template-columns:1fr 1fr}}@media(max-width:480px){.app{padding:12px}.days{gap:4px}.task{grid-template-columns:auto 1fr}.minutes{grid-column:2}}
+  </style>
+
+  <link rel="icon" type="image/png" href="/tamiko-icon.png">
+  <link rel="apple-touch-icon" href="/tamiko-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TAMIKO 学習チェック">
+  <meta name="theme-color" content="#4c6f91">
+
+</head>
+<body>
+<section id="loginPanel" class="confirm-card" style="margin:50px auto" hidden>
+  <h2>TAMIKO 学習チェック</h2>
+  <p>保護者から教えてもらった合言葉を入力してね。</p>
+  <form id="loginForm">
+    <label for="password">合言葉</label>
+    <input id="password" type="password" autocomplete="current-password" required style="display:block;width:100%;padding:12px;margin:8px 0;font-size:16px">
+    <button class="action primary" id="loginButton" type="submit">はじめる</button>
+  </form>
+  <p id="loginError" role="alert"></p>
+</section>
+<main class="app" id="app">
+  <h1>TAMIKO 学習チェック</h1>
+  <div id="week" class="week">読み込み中…</div>
+
+  <div class="top-controls">
+    <nav class="app-tabs" aria-label="アプリメニュー">
+      <button id="dailyTab" type="button" class="app-tab active">今日の学習</button>
+      <button id="progressTab" type="button" class="app-tab">教材進度</button>
+    </nav>
+    <button id="globalRefresh" type="button" class="global-refresh" aria-label="最新の内容に更新" title="最新の内容に更新">↻<span>更新</span></button>
+  </div>
+
+  <div id="dailyPage">
+  <section class="summary">
+    <div class="metrics">
+      <div><div class="ml">今週の必須</div><div id="overall" class="mv">—</div><div id="overallSub" class="ms">—</div></div>
+      <div><div class="ml">算数</div><div id="math" class="mv">—</div><div id="mathSub" class="ms">—</div></div>
+      <div><div class="ml">今日の残り</div><div id="remaining" class="mv">—</div><div class="ms">今日やる分</div></div>
+      <div><div class="ml">連続クリア</div><div id="streak" class="mv">—</div><div class="ms">🔥 週をまたいで継続</div></div>
+    </div>
+    <div class="bar"><div id="bar"></div></div>
+    <div id="stars" class="stars"></div>
+    <div class="switches">
+      <label class="switch"><input id="testMode" type="checkbox" disabled>テスト週モード</label>
+      <label class="switch"><input id="requiredOnly" type="checkbox">必須だけ表示</label>
+    </div>
+  </section>
+
+  <nav id="days" class="days"></nav>
+  <div class="legend"><span class="chip math">算数</span><span class="chip jp">国語</span><span class="chip sci">理科</span><span class="chip soc">社会</span><span class="chip" style="background:#efe7ff;color:#68479a">🎹 ピアノ</span></div>
+  <div id="meta" class="meta"></div>
+  <div id="daystat" class="daystat" hidden></div>
+  <div id="loading" class="loading">学習予定を読み込んでいます…</div>
+  <section id="tasks" class="tasks"></section>
+
+  <div class="actions">
+    <button id="complete" class="action primary" disabled>この日の必須を全部チェック</button>
+    <button id="reset" class="action" disabled>この日のチェックを外す</button>
+  </div>
+  </div>
+  <section id="progressPage" class="progress-page" hidden>
+    <div class="progress-head">
+      <div>
+        <h2>教材進度</h2>
+        <p>冊子や単元が終わったらチェック。追加・削除はスプレッドシートの「教材進度」からできます。</p>
+      </div>
+    </div>
+
+    <div id="progressSummary" class="progress-summary" hidden></div>
+    <div id="progressSubjectTabs" class="progress-subject-tabs"></div>
+    <div id="progressLoading" class="loading" hidden>教材進度を読み込んでいます…</div>
+    <div id="progressEmpty" class="progress-empty" hidden>
+      まだ教材が登録されていません。<br>
+      スプレッドシートの「教材進度」に追加してください。
+    </div>
+    <div id="progressList"></div>
+  </section>
+
+  <div id="status" class="status"></div>
+  <button id="logout" class="action" type="button" style="margin-top:20px">ログアウト</button>
+  <div id="error" class="error" hidden></div>
+</main>
+<div id="saveToast" class="save-toast" role="status" aria-live="polite"></div>
+
+
+<div id="resetConfirm" class="confirm-modal" hidden>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle">
+    <h2 id="resetConfirmTitle">この日のチェックを外しますか？</h2>
+    <p id="resetConfirmText">木曜日のチェックをすべて外します。</p>
+    <div class="confirm-actions">
+      <button id="resetConfirmCancel" type="button" class="confirm-cancel">キャンセル</button>
+      <button id="resetConfirmOk" type="button" class="confirm-ok">チェックを外す</button>
+    </div>
+  </div>
+</div>
+
+<div id="reward" class="reward" hidden>
+  <div class="reward-card">
+    <div class="reward-icon">⭐</div>
+    <div class="reward-burst" aria-hidden="true">🎉 ✨ 🎊</div>
+    <h2 id="rewardTitle">今日のミッション COMPLETE！</h2>
+    <p id="rewardText">スターをGETしました！</p>
+    <button id="rewardClose" type="button">やった！</button>
+  </div>
+</div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
